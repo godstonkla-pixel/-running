@@ -2,64 +2,54 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Papanan Mission 67 - Special Celebration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Papanan Mission 67 - Universal Play</title>
     <style>
-        body { margin: 0; background: #ffe6e6; font-family: 'Arial', sans-serif; overflow: hidden; touch-action: manipulation; }
+        /* ล็อกไม่ให้เลื่อนหน้าจอไปมา และปิดการซูมบนมือถือ */
+        body { 
+            margin: 0; 
+            background: #ffe6e6; 
+            font-family: 'Arial', sans-serif; 
+            overflow: hidden; 
+            touch-action: none; 
+            -webkit-user-select: none;
+            user-select: none;
+        }
         
-        #mission-text { position: absolute; top: 15px; right: 20px; font-size: 1.4rem; color: #ff4d4d; font-weight: bold; background: white; padding: 10px 20px; border-radius: 25px; border: 3px solid #ffb3b3; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #mission-text { position: absolute; top: 15px; right: 20px; font-size: 1.2rem; color: #ff4d4d; font-weight: bold; background: white; padding: 8px 15px; border-radius: 25px; border: 3px solid #ffb3b3; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         
-        #game-area { position: relative; width: 100%; height: 450px; background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%); margin-top: 50px; overflow: hidden; }
+        /* ปรับ Game Area ให้สูงพอเหมาะกับทุกจอ */
+        #game-area { position: relative; width: 100%; height: 400px; background: linear-gradient(to bottom, #87CEEB 0%, #E0F7FA 100%); margin-top: 40px; overflow: hidden; }
+        
         #start-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 150; }
-        #start-btn { width: 250px; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); }
-        #start-btn:hover { transform: scale(1.1); }
-        .start-text { margin-top: 20px; font-size: 1.8rem; color: #ff4d4d; font-weight: bold; text-shadow: 2px 2px white; animation: blink 1s infinite; }
+        #start-btn { width: 200px; max-width: 60%; cursor: pointer; transition: transform 0.2s; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)); }
+        .start-text { margin-top: 15px; font-size: 1.4rem; color: #ff4d4d; font-weight: bold; text-shadow: 1px 1px white; animation: blink 1s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
         #ground { position: absolute; bottom: 0; width: 100%; height: 40px; background: linear-gradient(to bottom, #d2b48c 0%, #a0522d 100%); border-top: 4px solid #8b4513; z-index: 9; }
         @keyframes birdFlap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .bird-container { position: absolute; width: 80px; height: 80px; z-index: 10; }
+        .bird-container { position: absolute; width: 60px; height: 60px; z-index: 10; }
         .bird-img { width: 100%; height: 100%; object-fit: contain; animation: birdFlap 0.3s ease-in-out infinite; }
         
-        .sun { position: absolute; top: 40px; left: 60px; width: 80px; height: 80px; background: #FFD700; border-radius: 50%; box-shadow: 0 0 40px #FFD700, 0 0 100px #FFA500; z-index: 1; }
+        .sun { position: absolute; top: 30px; left: 40px; width: 60px; height: 60px; background: #FFD700; border-radius: 50%; box-shadow: 0 0 30px #FFD700; z-index: 1; }
         .cloud { position: absolute; background: white; border-radius: 50px; z-index: 2; opacity: 0.8; animation: cloudMove linear infinite; }
         @keyframes cloudMove { from { left: 100%; } to { left: -20%; } }
 
-        #player { position: absolute; left: 50px; bottom: 40px; width: 100px; height: 100px; z-index: 10; object-fit: contain; }
+        /* ปรับขนาดตัวละครให้พอดีกับจอทุกแบบ */
+        #player { position: absolute; left: 10%; bottom: 40px; width: 80px; height: 80px; z-index: 10; object-fit: contain; }
         .obstacle-container { position: absolute; bottom: 40px; display: flex; align-items: flex-end; z-index: 10; }
-        #score-board { position: absolute; top: 10px; width: 100%; text-align: center; font-size: 4rem; color: #ff4d4d; font-weight: bold; text-shadow: 2px 2px #fff; z-index: 101; }
+        #score-board { position: absolute; top: 10px; width: 100%; text-align: center; font-size: 3rem; color: #ff4d4d; font-weight: bold; text-shadow: 2px 2px #fff; z-index: 101; }
         
-        /* --- หน้าจอ GameOver/Complete --- */
-        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); color: white; justify-content: center; align-items: center; flex-direction: column; z-index: 200; text-align: center; overflow: hidden; }
-        
-        /* สไตล์สำหรับรูปภาพพิเศษตอนชนะ */
-        #status-icon-img { 
-            width: 280px; /* ขนาดรูปพิเศษ */
-            margin-bottom: 20px; 
-            object-fit: contain; 
-            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)); /* แสงเรืองรองสีทอง */
-            transition: transform 0.5s ease-out;
-        }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); color: white; justify-content: center; align-items: center; flex-direction: column; z-index: 200; text-align: center; }
+        #status-icon-img { transition: transform 0.5s ease-out; }
+        @keyframes pulseComplete { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 
-        /* แอนิเมชันรูปขยายเข้า-ออกตอนชนะ */
-        @keyframes pulseComplete {
-            0% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)); }
-            50% { transform: scale(1.1); filter: drop-shadow(0 0 40px rgba(255, 215, 0, 1)); }
-            100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)); }
-        }
-
-        .btn-restart { background: white; color: #ff4d4d; border: none; padding: 15px 40px; border-radius: 60px; font-size: 1.5rem; font-weight: bold; cursor: pointer; margin-top: 30px; box-shadow: 0 5px 15px rgba(255,255,255,0.2); transition: transform 0.2s; z-index: 210; }
-        .btn-restart:hover { transform: scale(1.1); }
-
-        /* --- เอฟフェクトพลุ --- */
-        .firework { position: absolute; width: 10px; height: 10px; background: #ff0; border-radius: 50%; animation: explode 1s ease-out forwards; opacity: 0; z-index: 205; }
-        @keyframes explode {
-            0% { transform: scale(1); opacity: 1; }
-            100% { transform: scale(30); opacity: 0; }
-        }
+        .btn-restart { background: white; color: #ff4d4d; border: none; padding: 12px 30px; border-radius: 60px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 20px; box-shadow: 0 5px 15px rgba(255,255,255,0.2); }
+        .firework { position: absolute; width: 5px; height: 5px; background: #ff0; border-radius: 50%; animation: explode 1s ease-out forwards; opacity: 0; z-index: 205; }
+        @keyframes explode { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(20); opacity: 0; } }
     </style>
 </head>
-<body onkeydown="if(event.code==='Space') handleInput()">
+<body onkeydown="if(event.code==='Space') handleInput()" ontouchstart="handleInput()">
 
     <div id="mission-text">เป้าหมาย: 67</div>
     <div id="score-board">0</div>
@@ -67,20 +57,19 @@
     <div id="game-area">
         <div id="start-screen">
             <img src="https://i.postimg.cc/v8rG9YwT/IMG-1218-removebg-preview.png" id="start-btn" onclick="startGame()">
-            <div class="start-text">กดเพื่อเริ่มภารกิจ 67!</div>
+            <div class="start-text">จิ้มที่รูปเพื่อเริ่ม!</div>
         </div>
         <div class="sun"></div>
-        <div class="cloud" style="top: 50px; width: 100px; height: 30px; animation: cloudMove 25s linear infinite;"></div>
-        <div class="cloud" style="top: 120px; width: 130px; height: 40px; animation: cloudMove 35s linear infinite;"></div>
+        <div class="cloud" style="top: 30px; width: 80px; height: 25px; animation: cloudMove 25s linear infinite;"></div>
         <img src="https://i.postimg.cc/JHBMpbgq/1-removebg-preview.png" id="player">
         <div id="ground"></div>
     </div>
 
     <div id="overlay">
-        <img src="https://i.postimg.cc/p5HsszpR/IMG-1417-removebg-preview.png" id="status-icon-img">
-        <h1 id="over-title" style="margin: 0; font-size: 3.5rem; text-shadow: 0 0 10px rgba(255,255,255,0.5);">GAME OVER</h1>
-        <p id="final-msg" style="font-size: 2.2rem; font-weight: bold; margin-top: 10px;"></p>
-        <button class="btn-restart" onclick="resetGame()">ลองใหม่สิ</button>
+        <img src="https://i.postimg.cc/p5HsszpR/IMG-1417-removebg-preview.png" id="status-icon-img" style="width: 150px;">
+        <h1 id="over-title" style="margin: 0; font-size: 2.5rem;">GAME OVER</h1>
+        <p id="final-msg" style="font-size: 1.5rem; font-weight: bold; margin: 10px;"></p>
+        <button class="btn-restart" onclick="resetGame()">เล่นอีกรอบ</button>
     </div>
 
     <script>
@@ -96,26 +85,34 @@
         const cactusImgUrl = "https://i.postimg.cc/p5Hsszpv/IMG-1416-removebg-preview.png";
         const birdImgUrl = "https://i.postimg.cc/8JWydtP5/IMG-1860-removebg-preview.png";
         const gameOverImgUrl = "https://i.postimg.cc/p5HsszpR/IMG-1417-removebg-preview.png";
-        // --- รูปภาพพิเศษตอนชนะ ---
         const winGameImgUrl = "https://i.postimg.cc/G3WXyD18/IMG-8089-removebg-preview.png";
 
         let score = 0, isJumping = false, gameActive = false;
         let gravity = 0.8, velocity = 0, position = 0;
-        let obstacles = [], gameSpeed = 10; 
+        let obstacles = [], gameSpeed = 0; 
+        let baseSpeed = 0; // จะคำนวณตามความกว้างหน้าจอ
         let spawnTimer = null, animationId = null, fireworkInterval = null;
 
+        function calculateMetrics() {
+            // ปรับความเร็วตามความกว้างหน้าจอ (ถ้าจอแคบ สปีดต้องช้าลงเพื่อให้มีเวลาโดด)
+            baseSpeed = window.innerWidth / 100; 
+            gameSpeed = baseSpeed;
+        }
+
         function startGame() {
+            calculateMetrics();
             startScreen.style.display = 'none';
             gameActive = true;
             spawn();
             update();
-            window.onclick = handleInput; 
         }
 
-        function handleInput() {
+        function handleInput(e) {
+            if (e) e.preventDefault(); // ป้องกันการซูมหรือเลื่อนจอเวลาจิ้มในมือถือ
             if (!gameActive || isJumping) return;
             isJumping = true;
-            velocity = 22; 
+            // แรงกระโดดคงที่ 20 สำหรับทุกอุปกรณ์
+            velocity = 20; 
         }
 
         function update() {
@@ -127,7 +124,8 @@
                 player.style.bottom = (position + 40) + 'px';
             }
 
-            gameSpeed += 0.0035; 
+            // เร่งความเร็วขึ้นทีละนิด
+            gameSpeed += 0.003; 
 
             for (let i = obstacles.length - 1; i >= 0; i--) {
                 let obs = obstacles[i];
@@ -138,14 +136,14 @@
                 let pRect = player.getBoundingClientRect();
                 let oRect = obs.getBoundingClientRect();
 
-                if (pRect.right > oRect.left + 35 && pRect.left < oRect.right - 35 && pRect.bottom > oRect.top + 30 && pRect.top < oRect.bottom - 30) {
+                // ปรับ Hitbox ให้เล็กลงหน่อยเพื่อให้เล่นในมือถือง่ายขึ้น
+                if (pRect.right > oRect.left + 25 && pRect.left < oRect.right - 25 && pRect.bottom > oRect.top + 25 && pRect.top < oRect.bottom - 25) {
                     gameOver(); return;
                 }
 
-                if (currentLeft < -250) {
+                if (currentLeft < -200) {
                     obs.remove(); obstacles.splice(i, 1);
                     score++; scoreBoard.innerText = score;
-                    // เป้าหมาย 67 คะแนน
                     if (score >= 67) { winGame(); return; }
                 }
             }
@@ -155,35 +153,30 @@
         function spawn() {
             if (!gameActive) return;
             const rand = Math.random();
-            let obs;
-
+            let obs = document.createElement('div');
+            
             if (rand < 0.70) {
-                obs = document.createElement('div');
                 obs.className = 'obstacle-container';
-                const isDouble = Math.random() > 0.5; 
-                for(let j=0; j < (isDouble ? 2 : 1); j++) {
-                    const img = document.createElement('img');
-                    img.src = cactusImgUrl;
-                    img.style.width = isDouble ? '75px' : '90px';
-                    img.style.height = (Math.random() * 30 + 90) + 'px';
-                    if (j > 0) img.style.marginLeft = '-30px';
-                    obs.appendChild(img);
-                }
+                const img = document.createElement('img');
+                img.src = cactusImgUrl;
+                img.style.width = (window.innerWidth < 600 ? '50px' : '70px');
+                img.style.height = 'auto';
+                obs.appendChild(img);
             } else {
-                obs = document.createElement('div');
                 obs.className = 'bird-container';
                 const img = document.createElement('img');
                 img.src = birdImgUrl;
                 img.className = 'bird-img';
                 obs.appendChild(img);
-                obs.style.bottom = (Math.random() > 0.5 ? '100px' : '65px') + 'px';
+                obs.style.bottom = (Math.random() > 0.5 ? '110px' : '70px') + 'px';
             }
 
             obs.style.left = window.innerWidth + 'px';
             gameArea.appendChild(obs);
             obstacles.push(obs);
 
-            let nextSpawn = Math.max(Math.random() * 400 + (900 - (gameSpeed * 10)), 450); 
+            // ระยะห่างระหว่างสิ่งกีดขวางสัมพันธ์กับสปีด
+            let nextSpawn = Math.max(Math.random() * 500 + (1200 - (gameSpeed * 15)), 600); 
             spawnTimer = setTimeout(spawn, nextSpawn);
         }
 
@@ -191,16 +184,12 @@
             gameActive = false;
             cancelAnimationFrame(animationId);
             clearTimeout(spawnTimer);
-            
-            // ตั้งค่าหน้าจอ Game Over
             statusIcon.src = gameOverImgUrl;
-            statusIcon.style.animation = 'none'; // ปิดแอนิเมชันชนะ
-            statusIcon.style.width = '180px'; // ขนาดปกติ
+            statusIcon.style.animation = 'none';
+            statusIcon.style.width = '120px';
             overTitle.innerText = "GAME OVER";
             overTitle.style.color = "white";
             finalMsg.innerHTML = `ได้ ${score} คะแนนแล้ว!<br>สู้ต่อไปนะปภานัน`;
-            finalMsg.style.color = "white";
-            
             overlay.style.display = 'flex';
         }
 
@@ -208,67 +197,42 @@
             gameActive = false;
             cancelAnimationFrame(animationId);
             clearTimeout(spawnTimer);
-            
-            // --- ตั้งค่าหน้าจอ Mission Complete (ฉลอง!) ---
-            statusIcon.src = winGameImgUrl; // ใช้รูปพิเศษที่คุณส่งมา
-            statusIcon.style.width = '280px'; // ขยายขนาด
-            statusIcon.style.animation = 'pulseComplete 1.5s ease-in-out infinite'; // ใส่แอนิเมชันขยายเข้า-ออก
-            
+            statusIcon.src = winGameImgUrl;
+            statusIcon.style.width = '200px';
+            statusIcon.style.animation = 'pulseComplete 1.5s infinite';
             overTitle.innerText = "MISSION COMPLETE!";
-            overTitle.style.color = "#FFD700"; // สีทอง
+            overTitle.style.color = "#FFD700";
             finalMsg.innerHTML = "เก่งมากปภานัน ทีวราภูมิใจ";
-            finalMsg.style.color = "#FFD700"; // สีทอง
-            
+            finalMsg.style.color = "#FFD700";
             overlay.style.display = 'flex';
-            startFireworks(); // เริ่มเอฟเฟกต์พลุ
+            startFireworks();
         }
 
-        // ฟังก์ชันสร้างพลุ
         function startFireworks() {
             fireworkInterval = setInterval(() => {
-                for (let i = 0; i < 5; i++) {
-                    createFirework();
-                }
-            }, 500); // สร้างพลุทุกๆ 0.5 วินาที
-        }
-
-        function createFirework() {
-            const firework = document.createElement('div');
-            firework.className = 'firework';
-            // สุ่มตำแหน่งและสี
-            firework.style.left = Math.random() * 100 + 'vw';
-            firework.style.top = Math.random() * 100 + 'vh';
-            const colors = ['#ff0', '#f0f', '#0ff', '#f00', '#0f0'];
-            firework.style.background = colors[Math.floor(Math.random() * colors.length)];
-            overlay.appendChild(firework);
-            
-            // ลบพลุหลังจากแอนิเมชันจบ
-            setTimeout(() => {
-                firework.remove();
-            }, 1000);
+                const fw = document.createElement('div');
+                fw.className = 'firework';
+                fw.style.left = Math.random() * 90 + 'vw';
+                fw.style.top = Math.random() * 80 + 'vh';
+                fw.style.background = ['#ff0', '#f0f', '#0ff'][Math.floor(Math.random()*3)];
+                overlay.appendChild(fw);
+                setTimeout(() => fw.remove(), 1000);
+            }, 300);
         }
 
         function resetGame() {
             gameActive = false;
             cancelAnimationFrame(animationId);
             clearTimeout(spawnTimer);
-            clearInterval(fireworkInterval); // หยุดพลุ
-            
-            // ลบพลุที่ค้างอยู่ทั้งหมด
-            const fireworks = document.querySelectorAll('.firework');
-            fireworks.forEach(f => f.remove());
-
+            clearInterval(fireworkInterval);
+            document.querySelectorAll('.firework').forEach(f => f.remove());
             score = 0; scoreBoard.innerText = "0";
             position = 0; velocity = 0; isJumping = false; 
-            gameSpeed = 10; 
             obstacles.forEach(obs => obs.remove());
             obstacles = [];
             overlay.style.display = 'none';
             player.style.bottom = '40px';
-            
-            // กลับไปหน้า Start Screen
             startScreen.style.display = 'flex';
-            window.onclick = null; // ปิดการคลิกเพื่อโดดจนกว่าจะกดเริ่มใหม่
         }
     </script>
 </body>
